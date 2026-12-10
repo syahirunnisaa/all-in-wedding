@@ -24,6 +24,9 @@ About 15 minutes. You need a free Supabase account and the project folder on you
 
 Run `schema.sql` only once. `seed.sql` is safe to run again.
 
+**Already ran `schema.sql` before the playlist, monogram and wedding card features were added?**
+Run `supabase/migrations/002_couple_features.sql` once as well.
+
 ## 3. Sign-in settings
 
 1. Open **Authentication > URL Configuration**. Set **Site URL** to `http://localhost:3000`
@@ -77,7 +80,7 @@ The yellow "Demo mode" bar at the top disappears once the keys are picked up.
 | Vendor listing, packages, photos, dates | `vendors`, `packages`, `vendor_photos` (+ storage bucket `vendor-photos`), `vendor_availability` |
 | Enquiries | `enquiries` |
 | Reviews | `reviews` (admin publishes) |
-| Planner | `weddings`, `checklist_items`, `budget_items`, `guests`, `saved_vendors` |
+| Planner | `weddings`, `checklist_items`, `budget_items`, `guests`, `saved_vendors`, `playlist_items`, `wedding_designs` (monogram + card) |
 | Content | `categories`, `posts`, `real_weddings` |
 
 Row level security is on for every table: couples only see their own planner, vendors only edit

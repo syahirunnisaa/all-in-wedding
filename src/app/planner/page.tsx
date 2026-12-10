@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { DemoNote, Panel, StatCard } from "@/components/DashboardShell";
+import { Icon } from "@/components/Icon";
 import { useSavedVendors } from "@/components/SaveButton";
 import { useBudget, useChecklist, useGuests, useWedding } from "@/lib/demo-stores";
 import { formatDate, formatRM, todayISO } from "@/lib/format";
@@ -78,6 +79,21 @@ export default function PlannerOverview() {
         <StatCard icon="users" label="Guests expected" value={String(pax)} hint={`Target ${wedding.guestTarget}`} />
         <StatCard icon="heart" label="Saved vendors" value={String(saved.length)} />
       </div>
+      <ul className="grid gap-4 md:grid-cols-3">
+        {[
+          { href: "/planner/playlist", icon: "music", title: "Song playlist", body: "Suggestions for every moment, from kompang to send-off." },
+          { href: "/planner/monogram", icon: "edit", title: "Initials & monogram", body: "Seven styles for your initials, ready to download." },
+          { href: "/planner/card", icon: "invitation", title: "Wedding card", body: "Pick a theme, customise it and print or save as PDF." },
+        ].map((x) => (
+          <li key={x.href}>
+            <Link href={x.href} className="card flex h-full flex-col gap-2 p-5 transition hover:-translate-y-1">
+              <Icon name={x.icon as "music"} size={22} className="text-gold" />
+              <span className="font-serif text-xl">{x.title}</span>
+              <span className="text-sm text-taupe">{x.body}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
       <Panel title="Up next" action={<Link href="/planner/checklist" className="text-sm font-medium text-gold">Full checklist</Link>}>
         {next.length ? (
           <ul className="divide-y divide-line">

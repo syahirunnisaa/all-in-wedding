@@ -398,3 +398,50 @@ const NONE_CATS: Category[] = [];
 export const useAdminVendors = hook("admin-vendors", DEMO_ADMIN_VENDORS, NONE_VENDORS, adminVendorsRemote);
 export const useAdminReviews = hook("admin-reviews", DEMO_REVIEWS, NONE_REVIEWS, adminReviewsRemote);
 export const useAdminCategories = hook("admin-categories", CATEGORIES, NONE_CATS, adminCategoriesRemote);
+
+// =====================================================================
+// Couple extras: playlist, monogram, wedding card
+// =====================================================================
+export type PlaylistItem = { id: string; title: string; artist: string; moment: string; note: string };
+
+export type MonogramDesign = { style: string; color: string; order: "bride-first" | "groom-first"; showDate: boolean };
+export type CardDesign = {
+  theme: string;
+  lang: "ms" | "en";
+  primary: string;
+  accent: string;
+  background: string;
+  headingFont: string;
+  frame: "arch" | "border" | "none";
+  showMonogram: boolean;
+  texts: Record<string, string>;
+};
+export type Designs = { monogram: Partial<MonogramDesign>; card: Partial<CardDesign> };
+
+const playlistRemote = plannerList<PlaylistItem>(
+  "playlist_items", "sort",
+  (r) => ({ id: String(r.id), title: String(r.title), artist: (r.artist as string) ?? "", moment: String(r.moment), note: (r.note as string) ?? "" }),
+  (p, i) => ({ title: p.title, artist: p.artist || null, moment: p.moment, note: p.note || null, sort: i }),
+);
+
+const designsRemote: Remote<Designs> = {
+  async load(ctx) {
+    const id = await getWeddingId(ctx);
+    const { data, error } = await ctx.sb.from("wedding_designs").select("monogram, card").eq("wedding_id", id).maybeSingle();
+    if (error) throw error;
+    return { monogram: data?.monogram ?? {}, card: data?.card ?? {} };
+  },
+  async save(ctx, _prev, next) {
+    const id = await getWeddingId(ctx);
+    const { error } = await ctx.sb
+      .from("wedding_designs")
+      .upsert({ wedding_id: id, monogram: next.monogram, card: next.card, updated_at: new Date().toISOString() });
+    if (error) throw error;
+  },
+};
+
+const NONE_PLAYLIST: PlaylistItem[] = [];
+const EMPTY_DESIGNS: Designs = { monogram: {}, card: {} };
+
+export const usePlaylist = hook("playlist", NONE_PLAYLIST, NONE_PLAYLIST, playlistRemote);
+export const useDesigns = hook("designs", EMPTY_DESIGNS, EMPTY_DESIGNS, designsRemote);

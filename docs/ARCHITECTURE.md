@@ -24,6 +24,9 @@
 /planner/budget                 Budget tracker
 /planner/guests                 Guest list & RSVP
 /planner/saved                  Saved vendors
+/planner/playlist               Wedding song suggestions + playlist
+/planner/monogram               Bride & groom initials, 7 monogram styles, PNG download
+/planner/card                   Wedding card theme editor, print / save as PDF
 /admin                          Admin overview
 /admin/vendors                  Approve / reject / feature vendors
 /admin/categories               Manage categories

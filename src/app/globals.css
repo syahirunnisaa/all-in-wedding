@@ -73,3 +73,11 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Wedding card printing: only the card, 5 x 7 inches. */
+@media print {
+  @page { size: 5in 7in; margin: 0; }
+  body * { visibility: hidden !important; }
+  #print-card, #print-card * { visibility: visible !important; }
+  #print-card { position: fixed; inset: 0; width: 5in !important; max-width: none !important; margin: 0; }
+}

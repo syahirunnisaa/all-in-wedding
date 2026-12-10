@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DashboardShell } from "@/components/DashboardShell";
+import { designFontVars } from "@/lib/fonts";
 
 export const metadata: Metadata = { title: "Wedding planner", robots: { index: false } };
 
@@ -14,9 +15,12 @@ export default function PlannerLayout({ children }: LayoutProps<"/planner">) {
         { href: "/planner/budget", label: "Budget", icon: "wallet" },
         { href: "/planner/guests", label: "Guests", icon: "users" },
         { href: "/planner/saved", label: "Saved vendors", icon: "heart" },
+        { href: "/planner/playlist", label: "Song playlist", icon: "music" },
+        { href: "/planner/monogram", label: "Initials & monogram", icon: "edit" },
+        { href: "/planner/card", label: "Wedding card", icon: "invitation" },
       ]}
     >
-      {children}
+      <div className={designFontVars}>{children}</div>
     </DashboardShell>
   );
 }
