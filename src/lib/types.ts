@@ -41,6 +41,7 @@ export interface Review {
   id: string;
   vendor_id: string;
   author: string;
+  vendor_name?: string;
   rating: number;
   title: string;
   body: string;

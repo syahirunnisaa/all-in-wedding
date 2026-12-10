@@ -3,6 +3,7 @@ import { Inter, Playfair_Display } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { LocaleProvider } from "@/components/LocaleProvider";
+import { Toaster } from "@/components/Toaster";
 import { getT } from "@/lib/locale";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import "./globals.css";
@@ -39,6 +40,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
           <Footer />
+          <Toaster />
         </LocaleProvider>
       </body>
     </html>

@@ -1,9 +1,10 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMyVendor } from "@/lib/demo-stores";
 import { cn } from "@/lib/format";
 import { getBrowserSupabase } from "@/lib/supabase/client";
+import { resetSynced } from "@/lib/synced";
 import type { Category, State } from "@/lib/types";
 
 const STEPS = ["Account", "Business", "Contact"];
@@ -19,6 +20,18 @@ export function VendorRegisterForm({ categories, states }: { categories: Categor
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState("");
+  const [signedIn, setSignedIn] = useState<string | null>(null);
+
+  // Already signed in (e.g. confirmed email, then came back): skip the account step.
+  useEffect(() => {
+    sb?.auth.getUser().then(({ data }) => {
+      if (data.user) {
+        setSignedIn(data.user.id);
+        setData((d) => ({ ...d, email: data.user!.email ?? "" }));
+        setStep((s) => (s === 0 ? 1 : s));
+      }
+    });
+  }, [sb]);
 
   function next(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -34,22 +47,26 @@ export function VendorRegisterForm({ categories, states }: { categories: Categor
     setError("");
     const slug = `${slugify(d.business_name)}-${Math.random().toString(36).slice(2, 6)}`;
     if (sb) {
-      const { data: auth, error: err } = await sb.auth.signUp({
-        email: d.email,
-        password: d.password,
-        options: { data: { full_name: d.owner_name, role: "vendor" } },
-      });
-      if (err) {
-        setBusy(false);
-        return setError(err.message);
-      }
-      if (!auth.session) {
-        setBusy(false);
-        return setDone("Check your email to confirm your account. Then sign in to finish your listing from the dashboard.");
+      let ownerId = signedIn;
+      if (!ownerId) {
+        const { data: auth, error: err } = await sb.auth.signUp({
+          email: d.email,
+          password: d.password,
+          options: { data: { full_name: d.owner_name, role: "vendor" } },
+        });
+        if (err) {
+          setBusy(false);
+          return setError(err.message);
+        }
+        if (!auth.session) {
+          setBusy(false);
+          return setDone("Check your email to confirm your account. Then sign in and you'll be asked to finish your listing.");
+        }
+        ownerId = auth.user!.id;
       }
       const cat = categories.find((c) => c.slug === d.category);
       const { error: insErr } = await sb.from("vendors").insert({
-        owner_id: auth.user!.id,
+        owner_id: ownerId,
         slug,
         business_name: d.business_name,
         category_id: cat?.id,
@@ -65,6 +82,7 @@ export function VendorRegisterForm({ categories, states }: { categories: Categor
       });
       setBusy(false);
       if (insErr) return setError(insErr.message);
+      resetSynced();
       router.push("/vendor/dashboard");
       return;
     }

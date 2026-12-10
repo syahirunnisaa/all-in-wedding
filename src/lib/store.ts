@@ -68,6 +68,10 @@ export function useStore<T>(key: string, fallback: T): [T, (next: T | ((prev: T)
   return [value, set];
 }
 
-export function uid() {
-  return Math.random().toString(36).slice(2, 10);
+/** Random UUID (valid as a Postgres uuid, so the same ids work in demo mode and Supabase). */
+export function uid(): string {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
+  return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) =>
+    (Number(c) ^ (Math.random() * 16) >> (Number(c) / 4)).toString(16),
+  );
 }

@@ -4,7 +4,6 @@ import { DemoNote, Panel } from "@/components/DashboardShell";
 import { Stars } from "@/components/Stars";
 import { useAdminReviews } from "@/lib/demo-stores";
 import { formatDate } from "@/lib/format";
-import { VENDORS } from "@/lib/sample-data";
 import type { Review } from "@/lib/types";
 
 export default function ReviewsAdmin() {
@@ -32,7 +31,7 @@ export default function ReviewsAdmin() {
           {list.map((r) => (
             <li key={r.id} className="rounded-[18px] border border-line p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm text-taupe">{VENDORS.find((v) => v.id === r.vendor_id)?.business_name} · {formatDate(r.created_at)}</p>
+                <p className="text-sm text-taupe">{r.vendor_name} · {formatDate(r.created_at)}</p>
                 <Stars value={r.rating} />
               </div>
               <p className="mt-2 font-semibold">{r.title}</p>

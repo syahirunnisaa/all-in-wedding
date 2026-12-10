@@ -19,23 +19,16 @@ browser only. Every page can be explored without signing in.
 
 ## Connect Supabase
 
-1. Create a Supabase project.
-2. In the SQL editor, run [`supabase/schema.sql`](supabase/schema.sql) (tables, row level security, storage bucket).
-3. Copy `.env.example` to `.env.local` and fill in the URL and anon key.
-4. Add categories and states (the values in `src/lib/sample-data.ts` can be inserted as-is).
-5. Make yourself admin: `update profiles set role = 'admin' where id = '<your user id>';`
+Step-by-step guide: [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md). In short: create a project, run
+`supabase/schema.sql` then `supabase/seed.sql` in the SQL editor, and put the project URL and publishable
+key in `.env.local`.
 
-With keys present:
+With keys present, everything runs on Supabase: public pages, sign-up and sign-in, role-protected
+`/planner`, `/vendor/dashboard` and `/admin` (`src/proxy.ts`), enquiries, the vendor dashboard (listing,
+packages, photo uploads to Storage, availability, enquiry inbox), the couple planner and admin moderation.
+Client data hooks are in `src/lib/demo-stores.ts`; each switches between Supabase and browser storage.
 
-- Public pages (directory, profiles, packages, reviews, availability, blog) read from Supabase.
-- Sign in / sign up (couple and vendor) use Supabase Auth; `/planner`, `/vendor/dashboard` and `/admin`
-  are protected by role in `src/proxy.ts`.
-- Enquiries from vendor profiles are inserted into `enquiries`.
-- Vendor sign-up creates a `pending` vendor for admin approval.
-
-Still on browser storage (next step): the planner tools, vendor dashboard editing and admin moderation.
-Their hooks live in `src/lib/demo-stores.ts` with the same shapes as the tables, so each can be
-swapped for Supabase queries one at a time.
+To change the sample data, edit `src/lib/sample-data.ts` and run `node scripts/generate-seed.mts`.
 
 ## Where things are
 

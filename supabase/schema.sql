@@ -46,7 +46,7 @@ create table profiles (
 -- ---------- Vendors ----------
 create table vendors (
   id             uuid primary key default gen_random_uuid(),
-  owner_id       uuid not null references profiles(id) on delete cascade,
+  owner_id       uuid references profiles(id) on delete cascade,  -- null for seeded sample listings
   slug           text unique not null,
   business_name  text not null,
   category_id    uuid not null references categories(id),
@@ -106,7 +106,8 @@ create table vendor_availability (
 create table reviews (
   id           uuid primary key default gen_random_uuid(),
   vendor_id    uuid not null references vendors(id) on delete cascade,
-  author_id    uuid not null references profiles(id) on delete cascade,
+  author_id    uuid references profiles(id) on delete cascade,  -- null for seeded sample reviews
+  author_name  text not null default 'Couple',  -- shown publicly (profiles are private)
   rating       int not null check (rating between 1 and 5),
   title        text,
   body         text not null,
@@ -163,6 +164,7 @@ create table budget_items (
   estimated   numeric(12,2) not null default 0,
   actual      numeric(12,2) not null default 0,
   paid        numeric(12,2) not null default 0,
+  sort        int not null default 0,
   vendor_id   uuid references vendors(id) on delete set null
 );
 
@@ -208,6 +210,7 @@ create table real_weddings (
   slug        text unique not null,
   title       text not null,
   couple      text not null,
+  tone        text,
   state_code  text references states(code),
   wedding_date date,
   theme       text,
@@ -230,7 +233,8 @@ begin
   insert into profiles (id, full_name, role)
   values (new.id,
           new.raw_user_meta_data->>'full_name',
-          coalesce((new.raw_user_meta_data->>'role')::user_role, 'couple'));
+          -- Only 'couple' or 'vendor' can be chosen at sign-up; admins are promoted by SQL.
+          case when new.raw_user_meta_data->>'role' = 'vendor' then 'vendor'::user_role else 'couple'::user_role end);
   return new;
 end $$;
 

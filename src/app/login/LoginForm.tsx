@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { getBrowserSupabase } from "@/lib/supabase/client";
+import { resetSynced } from "@/lib/synced";
 
 export function LoginForm() {
   const router = useRouter();
@@ -19,6 +20,7 @@ export function LoginForm() {
     const { data, error: err } = await sb.auth.signInWithPassword({ email: String(fd.get("email")), password: String(fd.get("password")) });
     setBusy(false);
     if (err) return setError(err.message);
+    resetSynced();
     const { data: profile } = await sb.from("profiles").select("role").eq("id", data.user.id).single();
     const home = profile?.role === "admin" ? "/admin" : profile?.role === "vendor" ? "/vendor/dashboard" : "/planner";
     const next = params.get("next");

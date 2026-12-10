@@ -1,7 +1,7 @@
 import "server-only";
 import { CATEGORIES, PACKAGES, POSTS, REAL_WEDDINGS, REVIEWS, STATES, VENDORS } from "./sample-data";
 import { getServerSupabase } from "./supabase/server";
-import type { Availability, Category, Package, Post, Review, Tone, Vendor, VendorFilters } from "./types";
+import type { Availability, Category, Package, Post, RealWedding, Review, Tone, Vendor, VendorFilters } from "./types";
 
 /**
  * Data access. Reads from Supabase when it is configured, otherwise from sample data.
@@ -132,12 +132,12 @@ export async function getReviews(vendorId: string): Promise<Review[]> {
   if (sb) {
     const { data } = await sb
       .from("reviews")
-      .select("*, profiles(full_name)")
+      .select("*")
       .eq("vendor_id", vendorId)
       .eq("status", "published")
       .order("created_at", { ascending: false });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return (data ?? []).map((r: any) => ({ ...r, author: r.profiles?.full_name ?? "Couple" }));
+    return (data ?? []).map((r: any) => ({ ...r, author: r.author_name ?? "Couple", wedding_date: r.wedding_date ?? r.created_at }));
   }
   return REVIEWS.filter((r) => r.vendor_id === vendorId && r.status === "published");
 }
@@ -200,12 +200,33 @@ export async function getPost(slug: string) {
   return (await getPosts()).find((p) => p.slug === slug) ?? null;
 }
 
-export async function getRealWeddings() {
+export async function getRealWeddings(): Promise<RealWedding[]> {
+  const sb = await getServerSupabase();
+  if (sb) {
+    const { data } = await sb
+      .from("real_weddings")
+      .select("*, real_wedding_vendors(vendors(slug))")
+      .eq("is_published", true)
+      .order("wedding_date", { ascending: false });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return (data ?? []).map((w: any) => ({
+      slug: w.slug,
+      title: w.title,
+      couple: w.couple,
+      state_code: w.state_code ?? "",
+      wedding_date: w.wedding_date ?? "",
+      theme: w.theme ?? "",
+      story: String(w.story ?? "").split(/\n{2,}/),
+      tone: (w.tone as Tone) ?? toneFor(w.id),
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      vendor_slugs: (w.real_wedding_vendors ?? []).map((x: any) => x.vendors?.slug).filter(Boolean),
+    }));
+  }
   return REAL_WEDDINGS;
 }
 
 export async function getRealWedding(slug: string) {
-  return REAL_WEDDINGS.find((w) => w.slug === slug) ?? null;
+  return (await getRealWeddings()).find((w) => w.slug === slug) ?? null;
 }
 
 export async function getVendorsBySlugs(slugs: string[]) {

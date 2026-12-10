@@ -1,14 +1,13 @@
 "use client";
 import Link from "next/link";
 import { DemoNote, Panel, StatCard } from "@/components/DashboardShell";
-import { useAdminCategories, useAdminReviews, useVendorStatuses } from "@/lib/demo-stores";
-import { VENDORS } from "@/lib/sample-data";
+import { useAdminCategories, useAdminReviews, useAdminVendors } from "@/lib/demo-stores";
 
 export default function AdminOverview() {
-  const [statuses] = useVendorStatuses();
+  const [vendors] = useAdminVendors();
   const [reviews] = useAdminReviews();
   const [categories] = useAdminCategories();
-  const count = (s: string) => VENDORS.filter((v) => (statuses[v.id] ?? v.status) === s).length;
+  const count = (s: string) => vendors.filter((v) => v.status === s).length;
   const pendingReviews = reviews.filter((r) => r.status === "pending").length;
   return (
     <div className="flex flex-col gap-6">
@@ -31,7 +30,7 @@ export default function AdminOverview() {
             {(["approved", "pending", "rejected", "suspended"] as const).map((s) => (
               <li key={s} className="grid grid-cols-[100px_minmax(0,1fr)_32px] items-center gap-3 text-sm">
                 <span className="capitalize">{s}</span>
-                <span className="h-2 rounded-full bg-ivory"><span className="block h-2 rounded-full bg-champagne" style={{ width: `${(count(s) / VENDORS.length) * 100}%` }} /></span>
+                <span className="h-2 rounded-full bg-ivory"><span className="block h-2 rounded-full bg-champagne" style={{ width: `${(count(s) / Math.max(1, vendors.length)) * 100}%` }} /></span>
                 <span className="text-right tabular-nums">{count(s)}</span>
               </li>
             ))}

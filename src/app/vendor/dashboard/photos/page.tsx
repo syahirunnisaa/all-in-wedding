@@ -4,10 +4,11 @@ import { DemoNote, Panel } from "@/components/DashboardShell";
 import { Icon } from "@/components/Icon";
 import { Photo } from "@/components/Photo";
 import { useMyPhotos } from "@/lib/demo-stores";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { uid } from "@/lib/store";
 
 /** Downscale to keep demo storage small. With Supabase, upload the original to the vendor-photos bucket instead. */
-async function toDataUrl(file: File, max = 900): Promise<string> {
+async function toDataUrl(file: File, max = isSupabaseConfigured ? 1800 : 900): Promise<string> {
   const img = await createImageBitmap(file);
   const scale = Math.min(1, max / Math.max(img.width, img.height));
   const canvas = document.createElement("canvas");
@@ -46,6 +47,7 @@ export default function PhotosPage() {
   return (
     <>
       <DemoNote>Demo mode: photos are resized and kept in this browser only.</DemoNote>
+      {isSupabaseConfigured && <p className="mb-4 text-sm text-taupe">Photos upload to your listing as soon as you add them.</p>}
       <Panel
         title="Gallery"
         action={

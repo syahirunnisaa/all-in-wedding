@@ -3,9 +3,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { DemoNote, Panel } from "@/components/DashboardShell";
-import { useFeatured, useVendorStatuses } from "@/lib/demo-stores";
+import { useAdminVendors } from "@/lib/demo-stores";
 import { formatDate, formatRM } from "@/lib/format";
-import { CATEGORIES, STATES, VENDORS } from "@/lib/sample-data";
+import { CATEGORIES, STATES } from "@/lib/sample-data";
 import type { VendorStatus } from "@/lib/types";
 
 const CHIP: Record<VendorStatus, string> = {
@@ -17,13 +17,13 @@ const CHIP: Record<VendorStatus, string> = {
 
 function VendorsAdmin() {
   const params = useSearchParams();
-  const [statuses, setStatuses] = useVendorStatuses();
-  const [featured, setFeatured] = useFeatured();
+  const [vendors, setVendors] = useAdminVendors();
   const [filter, setFilter] = useState<"" | VendorStatus>((params.get("status") as VendorStatus) ?? "");
-  const rows = VENDORS.map((v) => ({ ...v, status: statuses[v.id] ?? v.status, is_featured: featured[v.id] ?? v.is_featured }))
+  const rows = [...vendors]
     .filter((v) => !filter || v.status === filter)
     .sort((a, b) => Number(b.status === "pending") - Number(a.status === "pending"));
-  const set = (id: string, s: VendorStatus) => setStatuses({ ...statuses, [id]: s });
+  const set = (id: string, s: VendorStatus) => setVendors((p) => p.map((v) => (v.id === id ? { ...v, status: s } : v)));
+  const toggleFeatured = (id: string) => setVendors((p) => p.map((v) => (v.id === id ? { ...v, is_featured: !v.is_featured } : v)));
 
   return (
     <>
@@ -52,7 +52,7 @@ function VendorsAdmin() {
                 {v.status === "pending" && <button className="btn btn-outline btn-sm" onClick={() => set(v.id, "rejected")}>Reject</button>}
                 {v.status === "approved" && <button className="btn btn-outline btn-sm" onClick={() => set(v.id, "suspended")}>Suspend</button>}
                 {v.status === "approved" && (
-                  <button aria-pressed={v.is_featured} className={`btn btn-sm ${v.is_featured ? "bg-champagne-soft text-gold" : "btn-outline"}`} onClick={() => setFeatured({ ...featured, [v.id]: !v.is_featured })}>
+                  <button aria-pressed={v.is_featured} className={`btn btn-sm ${v.is_featured ? "bg-champagne-soft text-gold" : "btn-outline"}`} onClick={() => toggleFeatured(v.id)}>
                     {v.is_featured ? "Featured ✓" : "Feature"}
                   </button>
                 )}

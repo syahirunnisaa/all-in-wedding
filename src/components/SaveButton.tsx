@@ -1,14 +1,11 @@
 "use client";
-import { useStore } from "@/lib/store";
 import { cn } from "@/lib/format";
 import { Icon } from "./Icon";
 import { useI18n } from "./LocaleProvider";
 
-const EMPTY: string[] = [];
+import { useSavedVendorSlugs } from "@/lib/demo-stores";
 
-export function useSavedVendors() {
-  return useStore<string[]>("saved-vendors", EMPTY);
-}
+export const useSavedVendors = useSavedVendorSlugs;
 
 export function SaveButton({ slug, className, withLabel }: { slug: string; className?: string; withLabel?: boolean }) {
   const { t } = useI18n();

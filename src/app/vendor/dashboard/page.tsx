@@ -26,6 +26,16 @@ export default function VendorOverview() {
   ];
   const score = Math.round((checks.filter((c) => c.ok).length / checks.length) * 100);
 
+  if (!vendor.id) {
+    return (
+      <div className="card flex flex-col items-start gap-4 p-8">
+        <h2 className="text-3xl">Finish your business listing</h2>
+        <p className="text-taupe">Your account is ready. Add your business details so our team can review and publish your listing.</p>
+        <Link href="/vendor/register" className="btn btn-primary">Add business details</Link>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <DemoNote>Demo mode: changes are saved in this browser only.</DemoNote>

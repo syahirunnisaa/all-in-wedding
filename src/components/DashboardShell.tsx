@@ -1,6 +1,9 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { getBrowserSupabase } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { resetSynced } from "@/lib/synced";
 import { cn } from "@/lib/format";
 import { Icon } from "./Icon";
 
@@ -8,11 +11,23 @@ export type NavItem = { href: string; label: string; icon: Parameters<typeof Ico
 
 export function DashboardShell({ title, subtitle, nav, children }: { title: string; subtitle?: string; nav: NavItem[]; children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  async function signOut() {
+    await getBrowserSupabase()?.auth.signOut();
+    resetSynced();
+    router.push("/");
+    router.refresh();
+  }
   return (
     <div className="container-page py-8">
-      <div className="mb-6">
-        <p className="eyebrow">{subtitle}</p>
-        <h1 className="text-[clamp(30px,4vw,42px)] leading-[1.1]">{title}</h1>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="eyebrow">{subtitle}</p>
+          <h1 className="text-[clamp(30px,4vw,42px)] leading-[1.1]">{title}</h1>
+        </div>
+        {isSupabaseConfigured && (
+          <button type="button" onClick={signOut} className="btn btn-outline btn-sm">Sign out</button>
+        )}
       </div>
       <div className="flex flex-wrap gap-8">
         <nav aria-label={title} className="w-full lg:w-56 lg:shrink-0">
@@ -65,5 +80,6 @@ export function Panel({ title, action, children, className }: { title: string; a
 }
 
 export function DemoNote({ children }: { children: React.ReactNode }) {
+  if (isSupabaseConfigured) return null;
   return <p className="mb-6 rounded-2xl bg-champagne-soft px-4 py-3 text-sm text-gold">{children}</p>;
 }
