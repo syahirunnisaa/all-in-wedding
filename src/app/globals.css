@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+/* All-in Wedding design tokens. See docs/ARCHITECTURE.md */
+@theme {
+  --color-ivory: #fbf8f3;
+  --color-cream: #f7efe6;
+  --color-blush: #f3deda;
+  --color-blush-deep: #e7c9be;
+  --color-rose: #c97f7a;
+  --color-champagne: #c6a66b;
+  --color-champagne-soft: #f4ead8;
+  --color-gold: #8a6d3b;
+  --color-sage: #a3b59a;
+  --color-sage-soft: #e4ebdf;
+  --color-sage-deep: #3f5137;
+  --color-ink: #2b2624;
+  --color-taupe: #6e645c;
+  --color-line: #eae2d6;
+
+  --font-serif: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 22px;
+  --radius-field: 14px;
+  --shadow-soft: 0 12px 32px rgb(74 54 40 / 0.1);
+  --shadow-lift: 0 20px 44px rgb(74 54 40 / 0.16);
+
+  --animate-fade-up: fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@layer base {
+  html { scroll-padding-top: 88px; }
+  body {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: var(--font-serif); font-weight: 400; text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--color-champagne); outline-offset: 3px; border-radius: 6px; }
+  input, select, textarea { font-size: 16px; }
+}
+
+@layer components {
+  .container-page { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: max(5vw, 16px); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 48px; padding: 0 24px; border-radius: 999px; font-weight: 500; font-size: 15px;
+    transition: background-color .2s, color .2s, box-shadow .2s, transform .2s;
+  }
+  .btn-primary { background: var(--color-ink); color: var(--color-ivory); }
+  .btn-primary:hover { background: #4a403b; }
+  .btn-outline { border: 1px solid var(--color-champagne); color: var(--color-ink); background: transparent; }
+  .btn-outline:hover { background: var(--color-champagne-soft); }
+  .btn-whatsapp { background: #25d366; color: #0b3b1e; font-weight: 600; }
+  .btn-whatsapp:hover { background: #20bd5a; }
+  .btn-sm { min-height: 40px; padding: 0 16px; font-size: 14px; }
+  .field {
+    width: 100%; min-height: 48px; border-radius: var(--radius-field); border: 1px solid #e2d8ca;
+    background: #fff; padding: 10px 14px; color: var(--color-ink);
+  }
+  .field:focus { outline: 2px solid var(--color-champagne); outline-offset: 0; border-color: transparent; }
+  .label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; }
+  .card { background: #fff; border-radius: var(--radius-card); box-shadow: var(--shadow-soft); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+  .eyebrow { font-size: 15px; font-weight: 500; color: var(--color-gold); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

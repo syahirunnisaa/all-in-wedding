@@ -1,0 +1,12 @@
+"use client";
+import { createBrowserClient } from "@supabase/ssr";
+import { SUPABASE_ANON_KEY, SUPABASE_URL, isSupabaseConfigured } from "./config";
+
+let client: ReturnType<typeof createBrowserClient> | null = null;
+
+/** Browser Supabase client, or null in demo mode. */
+export function getBrowserSupabase() {
+  if (!isSupabaseConfigured) return null;
+  client ??= createBrowserClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  return client;
+}
